@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Детские театры Москвы — информационный сайт</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="logo">🎪 Детские театры Москвы</div>
+    <nav>
+      <button class="tab active" data-tab="list">Театры</button>
+      <button class="tab" data-tab="search">Поиск</button>
+      <button class="tab" data-tab="about">О проекте</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Экран «Список театров» -->
+    <section id="screen-list" class="screen">
+      <h2>Детские театры Москвы</h2>
+      <p class="lead">Выберите театр, чтобы посмотреть краткое описание и расписание детских спектаклей. Указан возраст, с которого можно смотреть.</p>
+      <ul id="theater-list" class="theater-list"></ul>
+    </section>
+
+    <!-- Экран «Поиск» -->
+    <section id="screen-search" class="screen hidden">
+      <h2>Поиск</h2>
+      <input type="text" id="search-input" placeholder="Название театра или спектакля...">
+      <ul id="search-results" class="theater-list"></ul>
+    </section>
+
+    <!-- Экран «Описание театра» -->
+    <section id="screen-detail" class="screen hidden">
+      <button class="back-btn" onclick="showTab('list')">← Назад к списку театров</button>
+      <div id="detail-content"></div>
+    </section>
+
+    <!-- Экран «О проекте» -->
+    <section id="screen-about" class="screen hidden">
+      <h2>О проекте</h2>
+      <p><b>«Детские театры Москвы»</b> — информационный сайт для знакомства с детскими
+      театрами столицы: краткие описания, адреса, возрастные рекомендации
+      и расписание спектаклей.</p>
+      <h3>Задачи сайта</h3>
+      <ul>
+        <li>собрать в одном месте сведения о детских театрах Москвы;</li>
+        <li>помочь родителям и детям быстро найти подходящий по возрасту спектакль;</li>
+        <li>давать только проверенную информацию из первичных источников.</li>
+      </ul>
+      <h3>Источники информации</h3>
+      <p>Основные источники — <b>официальные сайты театров</b> и <b>mos.ru</b>
+      (первичные источники: максимальная достоверность и актуальность).
+      Дополнительные — портал «Культура.РФ», агрегаторы афиш и Википедия;
+      все факты из вторичных источников перепроверялись по первичным.</p>
+      <h3>Важно</h3>
+      <p>Сайт носит <b>ознакомительный характер</b> и не продаёт билеты.
+      Покупать билеты рекомендуется на официальных сайтах театров.</p>
+    </section>
+  </main>
+
+  <footer>
+    <p>Учебный проект «Театры Москвы» • Данные — с официальных сайтов театров и mos.ru • Сайт не продаёт билеты</p>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
