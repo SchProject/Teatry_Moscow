@@ -199,6 +199,39 @@ nav { margin-top: 12px; }
 
 .hidden { display: none; }
 
+.quick-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 4px;
+  font-size: 13px;
+  color: #6b6255;
+}
+.qt {
+  padding: 4px 12px;
+  border: 1px dashed #b08d57;
+  background: #fff;
+  border-radius: 999px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 12px;
+  color: #8a5a2b;
+  transition: background 0.15s, transform 0.12s, border-color 0.15s;
+}
+.qt:hover { background: #f9f2e4; border-style: solid; transform: translateY(-1px); }
+.qt:active { transform: scale(0.95); }
+
+mark {
+  background: #ffe9a8;
+  color: inherit;
+  border-radius: 3px;
+  padding: 0 1px;
+}
+
+.feature-list { margin: 6px 0 10px; padding-left: 20px; }
+.feature-list li { margin-bottom: 4px; animation: fadeIn 0.3s ease; }
+
 /* --- Панель сортировки --- */
 .sort-bar {
   display: flex;

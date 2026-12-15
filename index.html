@@ -23,12 +23,21 @@
   <main>
     <!-- Экран поиска -->
     <section id="screen-search" class="screen hidden">
-      <input type="text" id="search-input" placeholder="Введите название театра или спектакля...">
+      <input type="text" id="search-input" placeholder="Поиск: театр, спектакль, метро, тип (например «кукольный»), возраст (0+)...">
+      <div class="quick-tags">
+        Быстрый поиск:
+        <button class="qt" data-q="кукольный">кукольный</button>
+        <button class="qt" data-q="музыкальный">музыкальный</button>
+        <button class="qt" data-q="интерактивный">интерактивный</button>
+        <button class="qt" data-q="тен">театр теней</button>
+        <button class="qt" data-q="0+">для малышей 0+</button>
+      </div>
+      <p id="search-count" class="meta"></p>
       <div class="sort-bar">
         Сортировать:
         <button class="sort-btn active" data-sort="age">по возрасту</button>
         <button class="sort-btn" data-sort="day">по дню</button>
-        <button class="sort-btn" data-sort="time">по времени</button>
+        
       </div>
       <ul id="search-results" class="theater-list"></ul>
     </section>
@@ -39,7 +48,7 @@
         Сортировать:
         <button class="sort-btn active" data-sort="age">по возрасту</button>
         <button class="sort-btn" data-sort="day">по дню</button>
-        <button class="sort-btn" data-sort="time">по времени</button>
+        
       </div>
       <ul id="theater-list" class="theater-list"></ul>
     </section>

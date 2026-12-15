@@ -6,8 +6,8 @@
 
 const REFRESH_INTERVAL_MS = 60000; // авто-обновление расписания раз в минуту
 let currentTheaterId = null;       // открытый театр
-let currentTab = "about";          // активная вкладка театра: about | schedule | actors
-let currentSort = "age";           // сортировка списка: age | day | time
+let currentTab = "about";          // активная вкладка театра: about | schedule
+let currentSort = "age";           // сортировка списка: age | day
 
 // Дни недели по порядку, начиная с сегодняшнего
 function dowOrder(dow) {
@@ -18,31 +18,87 @@ function dowOrder(dow) {
 // Сортировка списка театров
 // age  — от младшего возраста (0+ → 12+)
 // day  — по дню ближайшего спектакля (сегодня → далее)
-// time — по времени ближайшего спектакля (утро → вечер)
+function sortKey(s) {
+  // сколько дней до спектакля (0 — сегодня) + минуты как вторичный ключ
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const days = Math.max(0, Math.round((new Date(s.date + "T00:00:00") - today) / 86400000));
+  const mins = +((s.time || "00:00").replace(":", ""));
+  return days * 10000 + mins;
+}
 function sortTheaters(list) {
-  const nearest = t => t.schedule.reduce((a, b) => {
-    const ka = dowOrder(a.dow) * 100 + +a.time.replace(":", "");
-    const kb = dowOrder(b.dow) * 100 + +b.time.replace(":", "");
-    return ka <= kb ? a : b;
-  });
+  const nearest = t => {
+    const items = (t.realSchedule ? t.kudagoEvents : t.schedule).filter(s => s.date);
+    return items.length ? items.reduce((a, b) => sortKey(a) <= sortKey(b) ? a : b) : null;
+  };
   return [...list].sort((x, y) => {
     if (currentSort === "age") return (x.age ?? 0) - (y.age ?? 0);
     const nx = nearest(x), ny = nearest(y);
-    if (currentSort === "day") {
-      const d = dowOrder(nx.dow) - dowOrder(ny.dow);
-      if (d !== 0) return d;
-      return nx.time.localeCompare(ny.time);
-    }
-    // time
-    const t1 = dowOrder(nx.dow) * 10000 + +nx.time.replace(":", "");
-    const t2 = dowOrder(ny.dow) * 10000 + +ny.time.replace(":", "");
-    return t1 - t2;
+    if (!nx || !ny) return !nx ? 1 : !ny ? -1 : 0;
+    return sortKey(nx) - sortKey(ny);                          // день + время
   });
 }
 
+
+// ---------- Реальные афиши: открытый API KudaGo ----------
+// Запрашиваем театральные события Москвы на ближайшие 21 день и сопоставляем
+// их с театрами базы по названию площадки. Если запрос не удался (нет сети,
+// API недоступен) — показываем демонстрационное расписание из data.js.
+const KUDAGO_API = "https://kudago.com/public-api/v1.4/events/";
+const REAL_DAYS = 21;
+let realEventsLoaded = false;
+
+function normName(s) {
+  return (s || "").toLowerCase()
+    .replace(/[«»"']/g, "")
+    .replace(/им\.?|имени/g, "")
+    .replace(/[^a-zа-яё0-9]/g, "");
+}
+
+async function loadRealEvents() {
+  const since = Math.floor(Date.now() / 1000);
+  const until = since + REAL_DAYS * 86400;
+  const fields = "id,title,age_restriction,dates,place,site_url";
+  const base = `${KUDAGO_API}?location=msk&categories=theatre&order_by=actual` +
+               `&fields=${fields}&expand=place&page_size=50`;
+  const events = [];
+  let url = `${base}&actual_since=${since}&actual_until=${until}`;
+  for (let page = 0; page < 4 && url; page++) {
+    const resp = await fetch(url);
+    if (!resp.ok) throw new Error("API " + resp.status);
+    const data = await resp.json();
+    events.push(...(data.results || []));
+    url = data.next;
+  }
+
+  THEATERS.forEach(t => t.kudagoEvents = []);
+  const normTheater = new Map(THEATERS.map(t => [normName(t.name), t]));
+  events.forEach(ev => {
+    const pn = normName((ev.place || {}).title);
+    if (!pn) return;
+    let th = normTheater.get(pn);
+    if (!th) {
+      for (const [nn, t] of normTheater) {
+        if (nn.includes(pn) || pn.includes(nn)) { th = t; break; }
+      }
+    }
+    if (!th) return;
+    const d = (ev.dates && ev.dates[0] && ev.dates[0].start)
+      ? new Date(ev.dates[0].start * 1000) : null;
+    th.kudagoEvents.push({
+      date: d ? d.toISOString().slice(0, 10) : null,
+      time: d ? d.toTimeString().slice(0, 5) : "",
+      title: ev.title,
+      age: ev.age_restriction || null,
+      url: ev.site_url || null
+    });
+  });
+  realEventsLoaded = true;
+  refreshSchedules();
+}
+
 // ---------- Автоматическое обновление расписаний ----------
-// Даты вычисляются от текущего дня: берём ближайший день недели (dow),
-// который ещё не прошёл. Расписание всегда показывает ближайшие спектакли.
+// Даты демо-расписания вычисляются от текущей недели; если загружены
+// реальные афиши — они используются вместо демо.
 function nearestDateForDow(dow) {
   const now = new Date();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -51,20 +107,26 @@ function nearestDateForDow(dow) {
 
 function refreshSchedules() {
   THEATERS.forEach(t => {
-    t.schedule.forEach(s => {
-      s.date = nearestDateForDow(s.dow).toISOString().slice(0, 10);
-    });
+    if (realEventsLoaded && t.kudagoEvents && t.kudagoEvents.length) {
+      t.realSchedule = true; // реальные афиши: дата уже в событии
+    } else {
+      t.realSchedule = false;
+      t.schedule.forEach(s => {
+        s.date = nearestDateForDow(s.dow).toISOString().slice(0, 10);
+      });
+    }
   });
   const stamp = document.getElementById("last-updated");
   if (stamp) {
-    stamp.textContent = "Расписание обновлено: " +
-      new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+    const real = THEATERS.filter(t => t.realSchedule).length;
+    stamp.textContent = real
+      ? `Расписание обновлено: ${new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" })} • реальные афиши KudaGo для ${real} театров`
+      : "Расписание обновлено: " + new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
   }
-  if (currentTheaterId !== null && currentTab === "schedule") renderScheduleTab(currentTheaterId);
+  if (currentTheaterId !== null && currentTab === "schedule") showTheater(currentTheaterId, "schedule");
   renderTheaterList("theater-list", THEATERS);
 }
 
-// ---------- Список театров ----------
 function renderTheaterList(listElementId, theaters) {
   const ul = document.getElementById(listElementId);
   ul.innerHTML = "";
@@ -92,16 +154,21 @@ function renderAboutTab(t) {
       <p class="meta">📍 ${t.address} • м. ${t.metro}</p>
       <p>${t.description}</p>
       <p><a href="${t.site}" target="_blank">Официальный сайт театра ↗</a></p>
-      ${t.actors ? "" : (t.actorsNote ? `<p class="meta actors-note">🎭 ${t.actorsNote}</p>` : "")}
+      <h3>Что особенного</h3>
+      <ul class="feature-list">
+        ${t.features.map(f => `<li>${f}</li>`).join("")}
+      </ul>
+      <p class="meta">🏷 Тип: ${t.kind} • Возраст: <span class="age-badge">${t.age ?? 0}+</span></p>
     </div>`;
 }
 
 function renderScheduleTab(t) {
-  const rows = t.schedule.map(s => `
+  const src = t.realSchedule ? t.kudagoEvents : t.schedule;
+  const rows = src.filter(s => s.date).map(s => `
     <tr>
       <td>${formatDate(s.date)}</td>
-      <td>${s.time}</td>
-      <td>${s.title}</td>
+      <td>${s.time || "—"}</td>
+      <td>${s.title}${s.age ? ` <span class="age-badge">${s.age}</span>` : ""}${s.url ? ` <a class="ev-link" href="${s.url}" target="_blank">↗</a>` : ""}</td>
     </tr>`).join("");
   return `
     <div class="tab-pane">
@@ -109,23 +176,10 @@ function renderScheduleTab(t) {
         <tr><th>Дата</th><th>Время</th><th>Спектакль</th></tr>
         ${rows}
       </table>
-      <p class="meta">Билеты приобретаются на официальных сайтах театров —
-      приложение выполняет только ознакомительную функцию.</p>
+      <p class="meta">${t.realSchedule
+        ? "Данные афиш — открытый API KudaGo. Билеты — на сайте театра или по ссылке рядом с спектаклем."
+        : "Афиша демонстрационная (учебный проект) — актуальное расписание смотрите на сайте театра."}</p>
     </div>`;
-}
-
-function renderActorsTab(t) {
-  if (t.actors) {
-    return `
-      <div class="tab-pane">
-        <div class="actors-chips">
-          ${t.actors.map(n => `<span class="chip">⭐ ${n}</span>`).join("")}
-        </div>
-        <p class="meta">Полный состав труппы и исполнители в каждом спектакле —
-        на официальном сайте театра.</p>
-      </div>`;
-  }
-  return `<div class="tab-pane"><p class="meta actors-note">🎭 ${t.actorsNote || "Информация о труппе — на сайте театра."}</p></div>`;
 }
 
 function showTheater(id, tab) {
@@ -134,14 +188,14 @@ function showTheater(id, tab) {
   currentTheaterId = id;
   currentTab = tab || "about";
 
-  const pane = { about: renderAboutTab, schedule: renderScheduleTab, actors: renderActorsTab }[currentTab](t);
+  const pane = { about: renderAboutTab, schedule: renderScheduleTab }[currentTab](t);
 
   document.getElementById("detail-content").innerHTML = `
     <h2>${t.name}</h2>
     <nav class="subtabs">
       <button class="subtab ${currentTab === "about" ? "active" : ""}"    onclick="go('theater/${t.id}/about')">О театре</button>
       <button class="subtab ${currentTab === "schedule" ? "active" : ""}" onclick="go('theater/${t.id}/schedule')">Расписание</button>
-      <button class="subtab ${currentTab === "actors" ? "active" : ""}"   onclick="go('theater/${t.id}/actors')">Актёры</button>
+
     </nav>
     ${pane}
   `;
@@ -151,16 +205,70 @@ function showTheater(id, tab) {
 
 function renderScheduleTabOnly(id) { renderScheduleTab; } // (заглушка не используется)
 
-// ---------- Поиск ----------
+// ---------- Умный поиск ----------
+// Ищет по названию театра, описанию, типу, метро, названиям спектаклей
+// и возрастной метке. Подсвечивает совпадения и показывает счётчик.
+function highlight(text, q) {
+  if (!q) return text;
+  const i = text.toLowerCase().indexOf(q);
+  if (i < 0) return text;
+  return text.slice(0, i) + "<mark>" + text.slice(i, i + q.length) + "</mark>" + text.slice(i + q.length);
+}
+
+function smartSearch(q) {
+  q = q.trim().toLowerCase();
+  if (!q) return { found: [], q: "" };
+  const found = THEATERS.filter(t => {
+    const inName = t.name.toLowerCase().includes(q);
+    const inDesc = t.description.toLowerCase().includes(q);
+    const inKind = t.kind.toLowerCase().includes(q);
+    const inMetro = t.metro.toLowerCase().includes(q);
+    const inAge = ((t.age ?? 0) + "+").includes(q);
+    const inShow = t.schedule.some(s => s.title.toLowerCase().includes(q));
+    return inName || inDesc || inKind || inMetro || inAge || inShow;
+  });
+  return { found, q };
+}
+
+let searchDebounce = null;
 document.getElementById("search-input").addEventListener("input", e => {
-  const q = e.target.value.trim().toLowerCase();
-  if (!q) { renderTheaterList("search-results", []); return; }
-  const found = THEATERS.filter(t =>
-    t.name.toLowerCase().includes(q) ||
-    t.description.toLowerCase().includes(q) ||
-    t.schedule.some(s => s.title.toLowerCase().includes(q))
-  );
-  renderTheaterList("search-results", found);
+  clearTimeout(searchDebounce);
+  searchDebounce = setTimeout(() => runSearch(e.target.value), 150);
+});
+
+function runSearch(value) {
+  const { found, q } = smartSearch(value);
+  const ul = document.getElementById("search-results");
+  const count = document.getElementById("search-count");
+  if (!q) {
+    count.textContent = "";
+    renderTheaterList("search-results", []);
+    return;
+  }
+  count.textContent = found.length
+    ? `Найдено театров: ${found.length}` + (found.length <= 3 ? " — попробуйте более общий запрос 🙂" : "")
+    : "Ничего не найдено. Попробуйте «кукольный», «музыкальный», название метро или возраст 0+";
+  ul.innerHTML = "";
+  found.sort((x, y) => (x.age ?? 0) - (y.age ?? 0));
+  found.forEach(t => {
+    const li = document.createElement("li");
+    li.innerHTML = `
+      <h3>${highlight(t.name, q)} <span class="age-badge">${t.age ?? 0}+</span></h3>
+      <div class="meta">📍 ${highlight(t.address, q)} • м. ${highlight(t.metro, q)} • ${t.kind}</div>
+      <div class="meta next-show">🎬 ${formatDate(t.schedule[0].date)}, ${t.schedule[0].time} — «${t.schedule[0].title}»</div>
+    `;
+    li.onclick = () => go(`theater/${t.id}`);
+    ul.appendChild(li);
+  });
+}
+
+// Быстрые теги
+document.querySelectorAll(".qt").forEach(btn => {
+  btn.onclick = () => {
+    const inp = document.getElementById("search-input");
+    inp.value = btn.dataset.q;
+    runSearch(inp.value);
+  };
 });
 
 // ---------- Сортировка ----------
@@ -190,7 +298,7 @@ function route() {
   const parts = h.split("/").filter(Boolean);
 
   if (parts[0] === "theater" && THEATERS.some(t => t.id === +parts[1])) {
-    const tab = ["about", "schedule", "actors"].includes(parts[2]) ? parts[2] : "about";
+    const tab = ["about", "schedule"].includes(parts[2]) ? parts[2] : "about";
     document.getElementById("tab-list").classList.remove("active");
     document.getElementById("tab-search").classList.remove("active");
     showTheater(+parts[1], tab);
@@ -236,3 +344,6 @@ window.addEventListener("hashchange", route);
 refreshSchedules();
 route(); // открываем страницу по адресу (или список по умолчанию)
 setInterval(refreshSchedules, REFRESH_INTERVAL_MS);
+loadRealEvents().catch(e => {
+  console.warn("Реальные афиши недоступны, показано демо-расписание:", e.message);
+});
