@@ -203,7 +203,10 @@ function renderAboutTab(t) {
       <p>${t.description}</p>
       ${t.afisha
         ? `<p><a href="${t.afisha}" target="_blank" rel="noopener">Афиша и билеты на Яндекс.Афише ↗</a></p>`
-        : `<p class="meta">🎟 Билеты — в кассе театра (адрес указан выше). Расписание лучше уточнять по телефону или на сайте театра.</p>`}
+        : t.site
+        ? `<p><a href="${t.site}" target="_blank" rel="noopener">Официальный сайт театра ↗</a>
+           <span class="meta"> — билеты в кассе театра или на сайте</span></p>`
+        : `<p class="meta">🎟 Билеты — в кассе театра (адрес указан выше). Расписание лучше уточнять по телефону.</p>`}
       <h3>Что особенного</h3>
       <ul class="feature-list">
         ${t.features.map(f => `<li>${f}</li>`).join("")}
