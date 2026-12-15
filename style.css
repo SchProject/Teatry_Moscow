@@ -1,9 +1,58 @@
 /* ===== style.css ===== */
+
+/* ===== Занавес по краям ===== */
+.curtain {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  width: 52px;
+  z-index: 1000;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(90deg,
+      #7e1f1f 0px, #b03030 9px, #d95050 16px, #b03030 24px, #7e1f1f 34px, #5c1414 52px);
+  box-shadow: inset 0 0 18px rgba(0,0,0,0.45);
+}
+.curtain::before {
+  /* золотая кисть внизу */
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: -14px;
+  height: 14px;
+  background: repeating-linear-gradient(90deg, #b08d57 0 6px, #8a5a2b 6px 10px);
+  border-radius: 0 0 6px 6px;
+}
+.curtain::after {
+  /* фестоны (нижние волны) */
+  content: "";
+  position: absolute;
+  left: 0; right: 0; bottom: -22px;
+  height: 22px;
+  background: radial-gradient(circle at 50% 0,
+      #b03030 0 14px, #7e1f1f 14px 20px, transparent 21px);
+  background-size: 26px 22px;
+  background-repeat: repeat-x;
+}
+.curtain.left  { left: 0;  border-right: 3px solid #5c1414; }
+.curtain.right { right: 0; border-left: 3px solid #5c1414; }
+
+/* Лёгкое «проявление» занавеса при загрузке */
+.curtain.left, .curtain.right { animation: curtainIn 0.9s ease-out; }
+@keyframes curtainIn {
+  from { opacity: 0.35; }
+  to   { opacity: 1; }
+}
+
+/* На узких экранах занавес уже */
+@media (max-width: 900px) {
+  .curtain { width: 26px; }
+}
+
 body {
   font-family: Georgia, "Times New Roman", serif;
   max-width: 800px;
   margin: 0 auto;
-  padding: 16px;
+  padding: 16px 64px;
   background: #faf6ef;
   color: #2b2b2b;
 }
@@ -33,13 +82,7 @@ nav { margin-top: 12px; }
 
 .tab:hover { box-shadow: 0 2px 6px rgba(176,141,87,0.4); }
 
-/* Вращение иконки обновления */
-.tab.spin .spin-icon { animation: spin 0.6s ease; }
-#refresh-btn.spin { animation: spin 0.6s ease; }
-@keyframes spin {
-  from { transform: rotate(0deg); }
-  to   { transform: rotate(360deg); }
-}
+
 
 /* Появление списков и экранов */
 .theater-list li, .screen > * { animation: fadeIn 0.25s ease; }

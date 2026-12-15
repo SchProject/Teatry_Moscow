@@ -223,13 +223,7 @@ document.getElementById("tab-list").onclick = () => go("");
 document.getElementById("tab-search").onclick = () => go("search");
 
 // ---------- Кнопка обновления ----------
-document.getElementById("refresh-btn").onclick = () => {
-  const btn = document.getElementById("refresh-btn");
-  btn.classList.remove("spin");
-  void btn.offsetWidth;
-  btn.classList.add("spin");
-  refreshSchedules();
-};
+document.getElementById("refresh-btn").onclick = () => refreshSchedules();
 
 // ---------- Утилиты ----------
 function formatDate(iso) {
