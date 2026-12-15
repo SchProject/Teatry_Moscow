@@ -9,35 +9,58 @@ let currentTheaterId = null;       // открытый театр
 let currentTab = "about";          // активная вкладка театра: about | schedule
 let currentSort = "age";           // сортировка списка: age | day
 
-// Дни недели по порядку, начиная с сегодняшнего
-function dowOrder(dow) {
-  const today = new Date().getDay();
-  return (dow - today + 7) % 7;
+// ---------- Сортировка ----------
+// age — от младшего возраста (0+ → 12+)
+// day — по дню ближайшего спектакля: сегодня → завтра → …,
+//       внутри дня — по времени; при равенстве — по алфавиту.
+// Сортировка детерминированная: при повторном рендере порядок не «пляшет».
+
+let dayDiffCache = null; // «сегодня» считается один раз за рендер
+
+function resetDayCache() {
+  dayDiffCache = new Date();
+  dayDiffCache.setHours(0, 0, 0, 0);
 }
 
-// Сортировка списка театров
-// age  — от младшего возраста (0+ → 12+)
-// day  — по дню ближайшего спектакля (сегодня → далее)
-function sortKey(s) {
-  // сколько дней до спектакля (0 — сегодня) + минуты как вторичный ключ
-  const today = new Date(); today.setHours(0, 0, 0, 0);
-  const days = Math.max(0, Math.round((new Date(s.date + "T00:00:00") - today) / 86400000));
-  const mins = +((s.time || "00:00").replace(":", ""));
-  return days * 10000 + mins;
+// Ключ ближайшего спектакля театра: [дней до спектакля, минуты, название]
+function nextShowKey(t) {
+  const src = (t.realSchedule ? t.kudagoEvents : t.schedule).filter(s => s.date);
+  if (!src.length) return null;
+  let best = null;
+  for (const s of src) {
+    const ms = new Date(s.date + "T00:00:00") - dayDiffCache;
+    const days = Math.floor(ms / 86400000);
+    if (days < 0) continue;                       // прошедшие даты не учитываем
+    const key = [days, +((s.time || "00:00").replace(":", "")), s.title];
+    if (!best || key[0] < best[0] ||
+        (key[0] === best[0] && key[1] < best[1]) ||
+        (key[0] === best[0] && key[1] === best[1] && key[2] < best[2])) {
+      best = key;
+    }
+  }
+  return best;
 }
+
 function sortTheaters(list) {
-  const nearest = t => {
-    const items = (t.realSchedule ? t.kudagoEvents : t.schedule).filter(s => s.date);
-    return items.length ? items.reduce((a, b) => sortKey(a) <= sortKey(b) ? a : b) : null;
+  resetDayCache();
+  const cache = new Map();
+  const keyOf = t => {
+    if (!cache.has(t.id)) cache.set(t.id, nextShowKey(t));
+    return cache.get(t.id);
   };
   return [...list].sort((x, y) => {
-    if (currentSort === "age") return (x.age ?? 0) - (y.age ?? 0);
-    const nx = nearest(x), ny = nearest(y);
-    if (!nx || !ny) return !nx ? 1 : !ny ? -1 : 0;
-    return sortKey(nx) - sortKey(ny);                          // день + время
+    if (currentSort === "age") {
+      const d = (x.age ?? 0) - (y.age ?? 0);
+      return d !== 0 ? d : x.name.localeCompare(y.name, "ru");
+    }
+    const kx = keyOf(x), ky = keyOf(y);
+    if (!kx || !ky) return !kx ? 1 : !ky ? -1 : 0;   // без дат — в конец списка
+    for (let i = 0; i < 3; i++) {                     // день → время → название
+      if (kx[i] !== ky[i]) return kx[i] < ky[i] ? -1 : 1;
+    }
+    return 0;
   });
 }
-
 
 // ---------- Реальные афиши: открытый API KudaGo ----------
 // Запрашиваем театральные события Москвы на ближайшие 21 день и сопоставляем
@@ -127,6 +150,16 @@ function refreshSchedules() {
   renderTheaterList("theater-list", THEATERS);
 }
 
+// Ближайший (по дате и времени) спектакль театра
+function nearestShow(t) {
+  const src = (t.realSchedule ? t.kudagoEvents : t.schedule).filter(s => s.date);
+  if (!src.length) return null;
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const key = s => new Date(s.date + "T00:00:00") - today
+                 + +((s.time || "00:00").replace(":", "")) * 60000;
+  return src.reduce((a, b) => key(a) <= key(b) ? a : b);
+}
+
 function renderTheaterList(listElementId, theaters) {
   const ul = document.getElementById(listElementId);
   ul.innerHTML = "";
@@ -140,7 +173,7 @@ function renderTheaterList(listElementId, theaters) {
     li.innerHTML = `
       <h3>${t.name}</h3>
       <div class="meta">📍 ${t.address} • м. ${t.metro}</div>
-      <div class="meta next-show">🎬 ${formatDate(t.schedule[0].date)}, ${t.schedule[0].time} — «${t.schedule[0].title}» • ${t.age ?? 0}+</div>
+      ${(() => { const s = nearestShow(t); return s ? `<div class="meta next-show">🎬 ${formatDate(s.date)}, ${s.time} — «${s.title}» • ${t.age ?? 0}+</div>` : ""; })()}
     `;
     li.onclick = () => go(`theater/${t.id}`);
     ul.appendChild(li);
@@ -255,7 +288,7 @@ function runSearch(value) {
     li.innerHTML = `
       <h3>${highlight(t.name, q)} <span class="age-badge">${t.age ?? 0}+</span></h3>
       <div class="meta">📍 ${highlight(t.address, q)} • м. ${highlight(t.metro, q)} • ${t.kind}</div>
-      <div class="meta next-show">🎬 ${formatDate(t.schedule[0].date)}, ${t.schedule[0].time} — «${t.schedule[0].title}»</div>
+      ${(() => { const s = nearestShow(t); return s ? `<div class="meta next-show">🎬 ${formatDate(s.date)}, ${s.time} — «${s.title}»</div>` : ""; })()}
     `;
     li.onclick = () => go(`theater/${t.id}`);
     ul.appendChild(li);
