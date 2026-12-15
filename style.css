@@ -10,6 +10,7 @@ body {
 
 header h1 { margin: 8px 0; }
 .subtitle { color: #6b6255; font-size: 14px; }
+.updated-stamp { font-size: 12px; margin: 6px 0 0; }
 
 nav { margin-top: 12px; }
 .tab {
@@ -18,8 +19,34 @@ nav { margin-top: 12px; }
   background: #fff;
   cursor: pointer;
   border-radius: 6px 6px 0 0;
+  transition: transform 0.12s ease, background 0.2s, box-shadow 0.12s;
 }
 .tab.active { background: #b08d57; color: #fff; }
+.tab.refresh { border-radius: 6px; }
+
+/* --- Анимация нажатия --- */
+.tab:active,
+.back-btn:active,
+.theater-list li:active {
+  transform: scale(0.94);
+}
+
+.tab:hover, .back-btn:hover { box-shadow: 0 2px 6px rgba(176,141,87,0.4); }
+
+/* Вращение иконки обновления */
+.tab.spin .spin-icon { animation: spin 0.6s ease; }
+#refresh-btn.spin { animation: spin 0.6s ease; }
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+/* Появление списков и экранов */
+.theater-list li, .screen > * { animation: fadeIn 0.25s ease; }
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
 
 .theater-list { list-style: none; padding: 0; }
 .theater-list li {
@@ -29,10 +56,14 @@ nav { margin-top: 12px; }
   padding: 12px 16px;
   margin-bottom: 10px;
   cursor: pointer;
-  transition: box-shadow 0.2s;
+  transition: box-shadow 0.2s, transform 0.12s;
 }
-.theater-list li:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.12); }
+.theater-list li:hover {
+  box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+  transform: translateY(-2px);
+}
 .theater-list h3 { margin: 0 0 4px; }
+.next-show { margin-top: 4px; }
 
 .meta { color: #6b6255; font-size: 14px; }
 
@@ -54,8 +85,9 @@ nav { margin-top: 12px; }
   color: #8a5a2b;
   cursor: pointer;
   font-size: 15px;
-  padding: 0;
+  padding: 4px 0;
   margin-bottom: 10px;
+  transition: transform 0.12s;
 }
 
 .hidden { display: none; }
