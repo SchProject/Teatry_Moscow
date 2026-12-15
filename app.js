@@ -357,7 +357,6 @@ function route() {
     showTheater(+parts[1], tab);
     return;
   }
-  if (parts[0] === "list") { routeList(); return; }
   if (parts[0] === "search") {
     currentTheaterId = null;
     switchScreen("screen-search");
@@ -367,9 +366,8 @@ function route() {
     document.getElementById("tab-list").classList.remove("active");
     return;
   }
-  // по умолчанию — ознакомительная страница
-  currentTheaterId = null;
-  switchScreen("screen-intro");
+  // по умолчанию — список театров
+  routeList();
   renderTheaterList("theater-list", THEATERS);
   document.getElementById("tab-list").classList.add("active");
   document.getElementById("tab-search").classList.remove("active");
@@ -378,12 +376,6 @@ function route() {
 function switchScreen(id) {
   document.querySelectorAll(".screen").forEach(s => s.classList.add("hidden"));
   document.getElementById(id).classList.remove("hidden");
-  // на ознакомительной странице верхнее меню не нужно
-  const nav = document.querySelector("header nav");
-  const stamp = document.getElementById("last-updated");
-  const intro = id === "screen-intro";
-  nav.classList.toggle("hidden", intro);
-  if (stamp) stamp.classList.toggle("hidden", intro);
 }
 
 // ---------- Верхняя навигация ----------
@@ -394,7 +386,6 @@ function routeList() {
   document.getElementById("tab-list").classList.add("active");
   document.getElementById("tab-search").classList.remove("active");
 }
-document.getElementById("enter-btn").onclick = () => go("list");
 document.getElementById("tab-list").onclick = () => go("list");
 document.getElementById("tab-search").onclick = () => go("search");
 
