@@ -4,7 +4,6 @@
 // Навигация построена на hash-маршрутах, чтобы у каждой страницы
 // был свой адрес и работали кнопки «Назад/Вперёд» браузера.
 
-const REFRESH_INTERVAL_MS = 60000; // авто-обновление расписания раз в минуту
 let currentTheaterId = null;       // открытый театр
 let currentTab = "about";          // активная вкладка театра: about | schedule
 let currentSort = "age";           // сортировка списка: age | day
@@ -24,7 +23,7 @@ function resetDayCache() {
 
 // Ключ ближайшего спектакля театра: [дней до спектакля, минуты, название]
 function nextShowKey(t) {
-  const src = (t.realSchedule ? t.kudagoEvents : t.schedule).filter(s => s.date);
+  const src = upcoming(t);
   if (!src.length) return null;
   let best = null;
   for (const s of src) {
@@ -150,9 +149,25 @@ function refreshSchedules() {
   renderTheaterList("theater-list", THEATERS);
 }
 
+// Прошёл ли спектакль: считается прошедшим, только когда с его начала
+// прошло 30 минут (представление ещё идёт — в списке остаётся).
+const SHOW_GRACE_MINUTES = 30;
+
+function isPast(s) {
+  if (!s.date) return false;
+  const d = new Date(s.date + "T" + (s.time || "23:59") + ":00");
+  d.setMinutes(d.getMinutes() + SHOW_GRACE_MINUTES);
+  return d < new Date();
+}
+
+// Спектакли, которые ещё не завершились (с начала не прошло 30 минут)
+function upcoming(t) {
+  return (t.realSchedule ? t.kudagoEvents : t.schedule).filter(s => s.date && !isPast(s));
+}
+
 // Ближайший (по дате и времени) спектакль театра
 function nearestShow(t) {
-  const src = (t.realSchedule ? t.kudagoEvents : t.schedule).filter(s => s.date);
+  const src = upcoming(t);
   if (!src.length) return null;
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const key = s => new Date(s.date + "T00:00:00") - today
@@ -196,8 +211,7 @@ function renderAboutTab(t) {
 }
 
 function renderScheduleTab(t) {
-  const src = (t.realSchedule ? t.kudagoEvents : t.schedule)
-    .filter(s => s.date)
+  const src = upcoming(t)
     .sort((x, y) => { // хронологический порядок: ближайшие спектакли сверху
       const d = x.date.localeCompare(y.date);
       if (d !== 0) return d;
@@ -380,9 +394,12 @@ function formatDate(iso) {
 
 // ---------- Запуск ----------
 window.addEventListener("hashchange", route);
+// обновление расписания при возвращении на вкладку браузера (не по таймеру)
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) refreshSchedules();
+});
 refreshSchedules();
 route(); // открываем страницу по адресу (или список по умолчанию)
-setInterval(refreshSchedules, REFRESH_INTERVAL_MS);
 loadRealEvents().catch(e => {
   console.warn("Реальные афиши недоступны, показано демо-расписание:", e.message);
 });
