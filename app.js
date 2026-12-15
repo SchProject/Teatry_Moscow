@@ -341,9 +341,9 @@ document.querySelectorAll(".sort-btn").forEach(b => {
 });
 
 // ---------- Маршрутизация (hash) ----------
-function go(route) {
-  if (("#/" + route) === location.hash) route();
-  else location.hash = "#/" + route;
+function go(target) {
+  if (("#/" + target) === location.hash) route();  // тот же адрес — перерисовать напрямую
+  else location.hash = "#/" + target;              // иначе — через hashchange
 }
 
 function route() {
@@ -378,6 +378,12 @@ function route() {
 function switchScreen(id) {
   document.querySelectorAll(".screen").forEach(s => s.classList.add("hidden"));
   document.getElementById(id).classList.remove("hidden");
+  // на ознакомительной странице верхнее меню не нужно
+  const nav = document.querySelector("header nav");
+  const stamp = document.getElementById("last-updated");
+  const intro = id === "screen-intro";
+  nav.classList.toggle("hidden", intro);
+  if (stamp) stamp.classList.toggle("hidden", intro);
 }
 
 // ---------- Верхняя навигация ----------

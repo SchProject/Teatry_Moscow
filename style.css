@@ -307,7 +307,7 @@ footer {
 .intro-screen {
   min-height: 88vh;
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   background:
     linear-gradient(rgba(250,246,239,0.55) 0%, rgba(250,246,239,0.25) 45%, rgba(250,246,239,0.75) 100%),
     url("intro-bg.jpg") center bottom / cover no-repeat;
@@ -320,7 +320,7 @@ footer {
   border: 1px solid #e0d5c3;
   border-radius: 12px;
   padding: 22px 26px;
-  margin: 18px;
+  margin: 26px 18px;
   max-width: 560px;
   animation: fadeIn 0.5s ease;
 }
