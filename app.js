@@ -357,6 +357,7 @@ function route() {
     showTheater(+parts[1], tab);
     return;
   }
+  if (parts[0] === "list") { routeList(); return; }
   if (parts[0] === "search") {
     currentTheaterId = null;
     switchScreen("screen-search");
@@ -366,9 +367,9 @@ function route() {
     document.getElementById("tab-list").classList.remove("active");
     return;
   }
-  // по умолчанию — список театров
+  // по умолчанию — ознакомительная страница
   currentTheaterId = null;
-  switchScreen("screen-list");
+  switchScreen("screen-intro");
   renderTheaterList("theater-list", THEATERS);
   document.getElementById("tab-list").classList.add("active");
   document.getElementById("tab-search").classList.remove("active");
@@ -380,7 +381,15 @@ function switchScreen(id) {
 }
 
 // ---------- Верхняя навигация ----------
-document.getElementById("tab-list").onclick = () => go("");
+function routeList() {
+  currentTheaterId = null;
+  switchScreen("screen-list");
+  renderTheaterList("theater-list", THEATERS);
+  document.getElementById("tab-list").classList.add("active");
+  document.getElementById("tab-search").classList.remove("active");
+}
+document.getElementById("enter-btn").onclick = () => go("list");
+document.getElementById("tab-list").onclick = () => go("list");
 document.getElementById("tab-search").onclick = () => go("search");
 
 // ---------- Кнопка обновления ----------

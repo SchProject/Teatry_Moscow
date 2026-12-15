@@ -302,3 +302,43 @@ footer {
   color: #6b6255;
   text-align: center;
 }
+
+/* ===== Ознакомительная страница ===== */
+.intro-screen {
+  min-height: 88vh;
+  display: flex;
+  align-items: flex-end;
+  background:
+    linear-gradient(rgba(250,246,239,0.55) 0%, rgba(250,246,239,0.25) 45%, rgba(250,246,239,0.75) 100%),
+    url("intro-bg.jpg") center bottom / cover no-repeat;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.intro-card {
+  background: rgba(255,255,255,0.82);
+  backdrop-filter: blur(2px);
+  border: 1px solid #e0d5c3;
+  border-radius: 12px;
+  padding: 22px 26px;
+  margin: 18px;
+  max-width: 560px;
+  animation: fadeIn 0.5s ease;
+}
+.intro-card h2 { margin: 0 0 10px; color: #8a5a2b; }
+.intro-note { font-size: 14px; color: #6b6255; }
+.intro-points { margin: 12px 0 16px; padding-left: 20px; }
+.intro-points li { margin-bottom: 5px; }
+.enter-btn {
+  background: linear-gradient(135deg, #b08d57, #8a5a2b);
+  color: #fff;
+  border: none;
+  border-radius: 999px;
+  padding: 12px 26px;
+  font-family: inherit;
+  font-size: 16px;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(138,90,43,0.4);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s;
+}
+.enter-btn:hover { transform: translateY(-2px); filter: brightness(1.08); }
+.enter-btn:active { transform: scale(0.95); }
