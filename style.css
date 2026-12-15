@@ -31,7 +31,7 @@ nav { margin-top: 12px; }
   transform: scale(0.94);
 }
 
-.tab:hover, .back-btn:hover { box-shadow: 0 2px 6px rgba(176,141,87,0.4); }
+.tab:hover { box-shadow: 0 2px 6px rgba(176,141,87,0.4); }
 
 /* Вращение иконки обновления */
 .tab.spin .spin-icon { animation: spin 0.6s ease; }
@@ -59,9 +59,27 @@ nav { margin-top: 12px; }
   transition: box-shadow 0.2s, transform 0.12s;
 }
 .theater-list li:hover {
-  box-shadow: 0 2px 8px rgba(0,0,0,0.12);
-  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(0,0,0,0.15);
+  transform: translateY(-4px) scale(1.02);
+  border-color: #b08d57;
 }
+.theater-list li:hover h3 {
+  color: #8a5a2b;
+  transform: translateX(4px);
+}
+.theater-list li:hover .next-show {
+  opacity: 1;
+  transform: translateY(0);
+}
+.theater-list .next-show {
+  opacity: 0.75;
+  transform: translateY(2px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.theater-list h3 {
+  transition: color 0.2s ease, transform 0.2s ease;
+}
+
 .theater-list h3 { margin: 0 0 4px; }
 .next-show { margin-top: 4px; }
 
@@ -79,15 +97,38 @@ nav { margin-top: 12px; }
 }
 .schedule-table th { background: #f0e6d6; }
 
+/* --- Кнопка «Назад к списку» --- */
 .back-btn {
-  background: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(135deg, #b08d57, #8a5a2b);
+  color: #fff;
   border: none;
-  color: #8a5a2b;
+  border-radius: 999px;
   cursor: pointer;
   font-size: 15px;
-  padding: 4px 0;
-  margin-bottom: 10px;
-  transition: transform 0.12s;
+  font-family: inherit;
+  padding: 8px 18px 8px 14px;
+  margin-bottom: 14px;
+  box-shadow: 0 2px 6px rgba(138,90,43,0.35);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+.back-btn::before {
+  content: "←";
+  display: inline-block;
+  transition: transform 0.2s ease;
+}
+.back-btn:hover {
+  filter: brightness(1.08);
+  box-shadow: 0 4px 12px rgba(138,90,43,0.45);
+  transform: translateY(-1px);
+}
+.back-btn:hover::before {
+  transform: translateX(-4px);   /* стрелка «убегает» влево */
+}
+.back-btn:active {
+  transform: scale(0.95);
 }
 
 .hidden { display: none; }
