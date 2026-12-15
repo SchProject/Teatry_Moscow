@@ -7,6 +7,38 @@
 const REFRESH_INTERVAL_MS = 60000; // авто-обновление расписания раз в минуту
 let currentTheaterId = null;       // открытый театр
 let currentTab = "about";          // активная вкладка театра: about | schedule | actors
+let currentSort = "age";           // сортировка списка: age | day | time
+
+// Дни недели по порядку, начиная с сегодняшнего
+function dowOrder(dow) {
+  const today = new Date().getDay();
+  return (dow - today + 7) % 7;
+}
+
+// Сортировка списка театров
+// age  — от младшего возраста (0+ → 12+)
+// day  — по дню ближайшего спектакля (сегодня → далее)
+// time — по времени ближайшего спектакля (утро → вечер)
+function sortTheaters(list) {
+  const nearest = t => t.schedule.reduce((a, b) => {
+    const ka = dowOrder(a.dow) * 100 + +a.time.replace(":", "");
+    const kb = dowOrder(b.dow) * 100 + +b.time.replace(":", "");
+    return ka <= kb ? a : b;
+  });
+  return [...list].sort((x, y) => {
+    if (currentSort === "age") return (x.age ?? 0) - (y.age ?? 0);
+    const nx = nearest(x), ny = nearest(y);
+    if (currentSort === "day") {
+      const d = dowOrder(nx.dow) - dowOrder(ny.dow);
+      if (d !== 0) return d;
+      return nx.time.localeCompare(ny.time);
+    }
+    // time
+    const t1 = dowOrder(nx.dow) * 10000 + +nx.time.replace(":", "");
+    const t2 = dowOrder(ny.dow) * 10000 + +ny.time.replace(":", "");
+    return t1 - t2;
+  });
+}
 
 // ---------- Автоматическое обновление расписаний ----------
 // Даты вычисляются от текущего дня: берём ближайший день недели (dow),
@@ -36,6 +68,7 @@ function refreshSchedules() {
 function renderTheaterList(listElementId, theaters) {
   const ul = document.getElementById(listElementId);
   ul.innerHTML = "";
+  theaters = sortTheaters(theaters);
   if (theaters.length === 0) {
     ul.innerHTML = "<li>Ничего не найдено 🤷</li>";
     return;
@@ -45,7 +78,7 @@ function renderTheaterList(listElementId, theaters) {
     li.innerHTML = `
       <h3>${t.name}</h3>
       <div class="meta">📍 ${t.address} • м. ${t.metro}</div>
-      <div class="meta next-show">🎬 Ближайший спектакль: ${formatDate(t.schedule[0].date)}, ${t.schedule[0].time} — «${t.schedule[0].title}»</div>
+      <div class="meta next-show">🎬 ${formatDate(t.schedule[0].date)}, ${t.schedule[0].time} — «${t.schedule[0].title}» • ${t.age ?? 0}+</div>
     `;
     li.onclick = () => go(`theater/${t.id}`);
     ul.appendChild(li);
@@ -128,6 +161,22 @@ document.getElementById("search-input").addEventListener("input", e => {
     t.schedule.some(s => s.title.toLowerCase().includes(q))
   );
   renderTheaterList("search-results", found);
+});
+
+// ---------- Сортировка ----------
+function setSort(mode) {
+  currentSort = mode;
+  document.querySelectorAll(".sort-btn").forEach(b =>
+    b.classList.toggle("active", b.dataset.sort === mode));
+  renderTheaterList("theater-list", THEATERS);
+  if (!document.getElementById("screen-search").classList.contains("hidden")) {
+    const q = document.getElementById("search-input").value.trim().toLowerCase();
+    if (q) document.getElementById("search-input").dispatchEvent(new Event("input"));
+    else renderTheaterList("search-results", []);
+  }
+}
+document.querySelectorAll(".sort-btn").forEach(b => {
+  b.onclick = () => setSort(b.dataset.sort);
 });
 
 // ---------- Маршрутизация (hash) ----------

@@ -156,6 +156,42 @@ nav { margin-top: 12px; }
 
 .hidden { display: none; }
 
+/* --- Панель сортировки --- */
+.sort-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 14px;
+  font-size: 14px;
+  color: #6b6255;
+}
+.sort-btn {
+  padding: 6px 14px;
+  border: 1px solid #b08d57;
+  background: #fff;
+  border-radius: 999px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 13px;
+  color: #2b2b2b;
+  transition: background 0.2s, transform 0.12s, color 0.2s;
+}
+.sort-btn:hover { background: #f9f2e4; color: #8a5a2b; }
+.sort-btn:active { transform: scale(0.95); }
+.sort-btn.active { background: #b08d57; color: #fff; }
+
+/* Возрастная метка */
+.age-badge {
+  display: inline-block;
+  background: #b08d57;
+  color: #fff;
+  border-radius: 999px;
+  font-size: 12px;
+  padding: 2px 9px;
+  margin-left: 6px;
+}
+
 /* --- Вложенные вкладки на странице театра --- */
 .subtabs {
   display: flex;
