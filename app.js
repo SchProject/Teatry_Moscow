@@ -196,8 +196,14 @@ function renderAboutTab(t) {
 }
 
 function renderScheduleTab(t) {
-  const src = t.realSchedule ? t.kudagoEvents : t.schedule;
-  const rows = src.filter(s => s.date).map(s => `
+  const src = (t.realSchedule ? t.kudagoEvents : t.schedule)
+    .filter(s => s.date)
+    .sort((x, y) => { // хронологический порядок: ближайшие спектакли сверху
+      const d = x.date.localeCompare(y.date);
+      if (d !== 0) return d;
+      return (x.time || "").localeCompare(y.time || "");
+    });
+  const rows = src.map(s => `
     <tr>
       <td>${formatDate(s.date)}</td>
       <td>${s.time || "—"}</td>
