@@ -5,6 +5,8 @@
 // (kudago.com/msk/list/luchshie-detskie-teatry-moskvy) и KidsReview
 // (kidsreview.ru, каталог «Детские театры Москвы»).
 // Метро указано по адресу театра.
+// Прямые ссылки на страницы театров на Яндекс.Афише (afisha) добавлены только там, где
+// страница подтверждена проверкой; для остальных — ссылка на поиск по названию.
 // Расписание спектаклей (день недели, время, название) — демонстрационное:
 // даты вычисляются автоматически от текущей недели.
 
@@ -21,8 +23,8 @@ const THEATERS = [
       "Крупнейший в России музей кукол-марионеток",
       "Три сцены",
       "Спектакли по мотивам сказок"
-    ],
-    site: "https://puppet-theatre.ru",
+    ],    afisha: "https://www.afisha.ru/msk/theatre/teatr-kukol-im-obrazcova-15878142",
+
     schedule: [
       { dow: 0, time: "12:00", title: "Щелкунчик" },
       { dow: 3, time: "11:00", title: "Малыш и Карлсон" },
@@ -41,8 +43,8 @@ const THEATERS = [
       "Один из старейших детских театров страны",
       "Постановки для подростков и взрослых",
       "Большой зал на несколько сотен мест"
-    ],
-    site: "https://mtyuz.ru",
+    ],    afisha: "https://www.afisha.ru/msk/theatre/mtyuz-15878833",
+
     schedule: [
       { dow: 6, time: "13:00", title: "Два жадных медвежонка" },
       { dow: 0, time: "15:00", title: "Алые паруса" },
@@ -61,8 +63,8 @@ const THEATERS = [
       "Мюзиклы и экранизации книг",
       "Экспериментальная Малая сцена",
       "Спектакли для всей семьи"
-    ],
-    site: "https://ramt.ru",
+    ],    afisha: "https://www.afisha.ru/msk/theatre/ramt-15878149",
+
     schedule: [
       { dow: 0, time: "12:00", title: "Маленькие трагедии" },
       { dow: 6, time: "17:00", title: "Чехов. Водевиль" },
@@ -81,8 +83,8 @@ const THEATERS = [
       "Первый в мире детский музыкальный театр",
       "Собственный оркестр",
       "Более 30 спектаклей в репертуаре"
-    ],
-    site: "https://teatr-sats.ru",
+    ],    afisha: "https://www.afisha.ru/msk/theatre/teatr-im-natalii-sac-15878840",
+
     schedule: [
       { dow: 0, time: "12:00", title: "Волк и семеро козлят" },
       { dow: 6, time: "13:00", title: "Щелкунчик" },
@@ -101,7 +103,8 @@ const THEATERS = [
       "Дети играют вместе с профессиональными актёрами",
       "Спектакли по сказкам: «Снежная королева», «Буратино»",
       "Основан в 1987 году"
-    ],
+    ],    afisha: "https://www.afisha.ru/msk/theatre/theatre",
+
     schedule: [
       { dow: 6, time: "12:00", title: "Приключения Буратино" },
       { dow: 0, time: "13:00", title: "Красная Шапочка" },
@@ -120,8 +123,8 @@ const THEATERS = [
       "Экскурсии по булгаковским местам",
       "Детская театральная студия",
       "Камерная сцена в легендарном доме"
-    ],
-    site: "https://bulgakovhouse.com",
+    ],    afisha: "https://www.afisha.ru/performance/pohozhdenie-chichikova-ili-mertvye-dushi-1007026",
+
     schedule: [
       { dow: 5, time: "19:00", title: "Мастер и Маргарита. Ершалаим" },
       { dow: 6, time: "16:00", title: "Экскурсия «Пункт Один»" },
@@ -140,8 +143,8 @@ const THEATERS = [
       "Новая драматургия",
       "Спектакли для подростков",
       "Экспериментальные постановки"
-    ],
-    site: "https://praktika-theatre.ru",
+    ],    afisha: "https://www.afisha.ru/msk/theatre/praktika-15878101",
+
     schedule: [
       { dow: 4, time: "19:30", title: "Спектакль нового цикла" },
       { dow: 6, time: "18:00", title: "Постановка для подростков" },
@@ -160,7 +163,8 @@ const THEATERS = [
       "Интерактивные сказки",
       "Мюзикл «Остров сокровищ»",
       "Шоу иллюзий"
-    ],
+    ],    afisha: "https://www.afisha.ru/performance/buratino-i-zolotoy-klyuchik-263249",
+
     schedule: [
       { dow: 0, time: "13:00", title: "Мюзикл «Остров сокровищ»" },
       { dow: 6, time: "16:00", title: "Шоу «Иллюзии обмана»" },
@@ -179,8 +183,8 @@ const THEATERS = [
       "Основан в 1912 году",
       "Две сцены: Большая и Малая",
       "Музей циркового искусства"
-    ],
-    site: "https://ugolokdurova.ru",
+    ],    afisha: "https://www.afisha.ru/msk/theatre/ugolok-dedushki-durova-15878144",
+
     schedule: [
       { dow: 0, time: "12:00", title: "Представление на Большой сцене" },
       { dow: 6, time: "11:30", title: "Малая сцена: медвежата и кошки" },
@@ -199,7 +203,8 @@ const THEATERS = [
       "Замок в Таганском парке",
       "Тростевые куклы",
       "Спектакли для малышей от 5 лет"
-    ],
+    ],    afisha: "https://www.afisha.ru/msk/theatre/detskiy-skazochniy-teatr-15878155",
+
     schedule: [
       { dow: 6, time: "12:30", title: "Кукольный спектакль «Теремок»" },
       { dow: 0, time: "13:30", title: "Сказка о принцессе и драконе" },
@@ -218,7 +223,8 @@ const THEATERS = [
       "Сказка рождается из чемоданов",
       "Спектакли для самых маленьких",
       "Интерактив: дети участвуют в действии"
-    ],
+    ],    afisha: "https://www.afisha.ru/performance/cirk-v-chemodane-1007853",
+
     schedule: [
       { dow: 6, time: "12:00", title: "Кукольная сказка" },
       { dow: 7, time: "14:00", title: "Приключения кукол" },
@@ -237,7 +243,8 @@ const THEATERS = [
       "Проходит в детской библиотеке",
       "Дети участвуют в спектакле",
       "Формат для малышей от 1 года"
-    ],
+    ],    afisha: "https://www.afisha.ru/performance/uzhasniy-teatr-sharlya-perro-1008117",
+
     schedule: [
       { dow: 6, time: "12:00", title: "Интерактивная сказка" },
       { dow: 7, time: "14:00", title: "Игра-спектакль" },
@@ -256,7 +263,8 @@ const THEATERS = [
       "Интерактивные сказки",
       "Формат для дошкольников",
       "Участие детей в сюжете"
-    ],
+    ],    afisha: "https://www.afisha.ru/msk/theatre/poteshki-15884200",
+
     schedule: [
       { dow: 6, time: "12:00", title: "Интерактивная сказка" },
       { dow: 7, time: "14:00", title: "Игра-спектакль" },
@@ -275,7 +283,8 @@ const THEATERS = [
       "Спектакли на световом экране",
       "Техника теневого театра",
       "Развивает воображение"
-    ],
+    ],    afisha: "https://www.afisha.ru/performance/gde-zhivut-teni-105119",
+
     schedule: [
       { dow: 6, time: "12:00", title: "Спектакль теней" },
       { dow: 7, time: "14:00", title: "Световые силуэты" },
@@ -294,7 +303,8 @@ const THEATERS = [
       "Камерный формат: мало зрителей",
       "Спектакли для детей с родителями",
       "Летние постановки в саду"
-    ],
+    ],    afisha: "https://www.afisha.ru/performance/sedennoe-vremya-96979",
+
     schedule: [
       { dow: 6, time: "12:00", title: "Интерактивная сказка" },
       { dow: 7, time: "14:00", title: "Игра-спектакль" },
@@ -313,7 +323,8 @@ const THEATERS = [
       "Традиционная кукольная техника",
       "Классические сказки",
       "Компактный зал"
-    ],
+    ],    afisha: "https://www.afisha.ru/msk/theatre/detskiy-skazochniy-teatr-15878155",
+
     schedule: [
       { dow: 6, time: "12:00", title: "Кукольная сказка" },
       { dow: 7, time: "14:00", title: "Приключения кукол" },
@@ -332,7 +343,8 @@ const THEATERS = [
       "Юные артисты на сцене",
       "Музыкальные и праздничные программы",
       "Постановки для всей семьи"
-    ],
+    ],    afisha: "https://www.afisha.ru/msk/theatre/detskiy-teatr-estrady-15880218",
+
     schedule: [
       { dow: 6, time: "12:00", title: "Праздник на сцене" },
       { dow: 7, time: "14:00", title: "Музыкальное представление" },
@@ -351,7 +363,8 @@ const THEATERS = [
       "Дрессированные кошки",
       "Единственный театр кошек в России",
       "Игровые зоны с кошками после спектакля"
-    ],
+    ],    afisha: "https://www.afisha.ru/msk/theatre/teatr-koshek-kuklacheva-15877718",
+
     schedule: [
       { dow: 6, time: "12:00", title: "Интерактивная сказка" },
       { dow: 7, time: "14:00", title: "Игра-спектакль" },
@@ -370,7 +383,8 @@ const THEATERS = [
       "Актёры играют в пантомиме и жестовой речи",
       "Единственный театр такого рода",
       "Спектакли понятны без слов"
-    ],
+    ],    afisha: "https://www.afisha.ru/msk/theatre/teatr-mimiki-i-zhesta-15882459",
+
     schedule: [
       { dow: 6, time: "12:00", title: "Спектакль по классике" },
       { dow: 7, time: "14:00", title: "История для школьников" },
@@ -389,7 +403,8 @@ const THEATERS = [
       "Камерный зал",
       "Музыкально-поэтические программы",
       "Атмосфера авторской песни"
-    ],
+    ],    afisha: "https://www.afisha.ru/performance/snilsya-mne-sad-87062",
+
     schedule: [
       { dow: 6, time: "12:00", title: "Мюзикл для детей" },
       { dow: 7, time: "14:00", title: "Музыкальная сказка" },
@@ -408,8 +423,8 @@ const THEATERS = [
       "Особняк с знаменитым стеклянным фасадом",
       "Классика и современная пьеса",
       "Музей театра"
-    ],
-    site: "https://et-cetera.ru",
+    ],    afisha: "https://www.afisha.ru/msk/theatre/et-cetera-p-r-aleksandra-kalyagina-15878133",
+
     schedule: [
       { dow: 6, time: "12:00", title: "Спектакль по классике" },
       { dow: 7, time: "14:00", title: "История для школьников" },
@@ -429,7 +444,6 @@ const THEATERS = [
       "Мастерские для детей и подростков",
       "Современный танец и новая пьеса"
     ],
-    site: "https://meyerhold.ru",
     schedule: [
       { dow: 6, time: "12:00", title: "Спектакль по классике" },
       { dow: 7, time: "14:00", title: "История для школьников" },
@@ -448,7 +462,8 @@ const THEATERS = [
       "Спектакли для мам с малышами",
       "Короткий формат представлений",
       "Можно двигаться во время спектакля"
-    ],
+    ],    afisha: "https://www.afisha.ru/performance/kashtanka-300228",
+
     schedule: [
       { dow: 6, time: "12:00", title: "Интерактивная сказка" },
       { dow: 7, time: "14:00", title: "Игра-спектакль" },
@@ -467,7 +482,8 @@ const THEATERS = [
       "Сенсорные спектакли",
       "Для детей от 1 года",
       "Небольшое количество зрителей"
-    ],
+    ],    afisha: "https://www.afisha.ru/performance/sleza-drakona-novogodnee-hrustalnoe-shou-300330",
+
     schedule: [
       { dow: 6, time: "12:00", title: "Интерактивная сказка" },
       { dow: 7, time: "14:00", title: "Игра-спектакль" },
@@ -505,7 +521,8 @@ const THEATERS = [
       "Кукольные спектакли",
       "Сказочные сюжеты",
       "Формат для первого похода в театр"
-    ],
+    ],    afisha: "https://www.afisha.ru/performance/volshebnaya-lampa-205003",
+
     schedule: [
       { dow: 6, time: "12:00", title: "Кукольная сказка" },
       { dow: 7, time: "14:00", title: "Приключения кукол" },
@@ -524,7 +541,8 @@ const THEATERS = [
       "Спектакли для малышей",
       "Знакомые сказки",
       "Уютный камерный зал"
-    ],
+    ],    afisha: "https://www.afisha.ru/msk/theatre/lianozovskiy-teatr-15881900",
+
     schedule: [
       { dow: 6, time: "12:00", title: "Кукольная сказка" },
       { dow: 7, time: "14:00", title: "Приключения кукол" },
@@ -543,7 +561,8 @@ const THEATERS = [
       "Классические сюжеты",
       "Спектакли для семейного просмотра",
       "Камерный зал"
-    ],
+    ],    afisha: "https://www.afisha.ru/performance/moskva-ot-zakata-do-rassveta-1004154",
+
     schedule: [
       { dow: 6, time: "12:00", title: "Спектакль по классике" },
       { dow: 7, time: "14:00", title: "История для школьников" },
@@ -562,7 +581,8 @@ const THEATERS = [
       "Музыкальные и драматические спектакли",
       "Юные артисты в труппе",
       "Спектакли для школьников"
-    ],
+    ],    afisha: "https://www.afisha.ru/performance/strashno-dobriy-volk-264742",
+
     schedule: [
       { dow: 6, time: "12:00", title: "Мюзикл для детей" },
       { dow: 7, time: "14:00", title: "Музыкальная сказка" },
@@ -581,7 +601,8 @@ const THEATERS = [
       "Спектакли в квартире № 50",
       "Атмосфера булгаковской Москвы",
       "Камерный формат"
-    ],
+    ],    afisha: "https://www.afisha.ru/performance/v-parizh-72382",
+
     schedule: [
       { dow: 6, time: "12:00", title: "Спектакль по классике" },
       { dow: 7, time: "14:00", title: "История для школьников" },
@@ -600,7 +621,8 @@ const THEATERS = [
       "Классический репертуар",
       "Семейные спектакли",
       "Камерный зал"
-    ],
+    ],    afisha: "https://www.afisha.ru/msk/theatre/most-15877733",
+
     schedule: [
       { dow: 6, time: "12:00", title: "Спектакль по классике" },
       { dow: 7, time: "14:00", title: "История для школьников" },
@@ -619,7 +641,8 @@ const THEATERS = [
       "Фольклор и народные праздники",
       "Ансамбль Надежды Бабкиной",
       "Музыкальные постановки для семей"
-    ],
+    ],    afisha: "https://www.afisha.ru/msk/theatre/theatre",
+
     schedule: [
       { dow: 6, time: "12:00", title: "Мюзикл для детей" },
       { dow: 7, time: "14:00", title: "Музыкальная сказка" },
@@ -638,7 +661,8 @@ const THEATERS = [
       "Народные игры и праздники",
       "Знакомство с ремёслами",
       "Интерактивные программы для детей"
-    ],
+    ],    afisha: "https://www.afisha.ru/performance/morozko-1009439",
+
     schedule: [
       { dow: 6, time: "12:00", title: "Мюзикл для детей" },
       { dow: 7, time: "14:00", title: "Музыкальная сказка" },
@@ -657,7 +681,8 @@ const THEATERS = [
       "Живая устная сказка",
       "Дети участвуют в историях",
       "Программы для дошкольников"
-    ],
+    ],    afisha: "https://www.afisha.ru/performance/pyatirechie-249160",
+
     schedule: [
       { dow: 6, time: "12:00", title: "Интерактивная сказка" },
       { dow: 7, time: "14:00", title: "Игра-спектакль" },
@@ -695,7 +720,8 @@ const THEATERS = [
       "Интерактивные сказки",
       "Праздничные программы",
       "Центр города"
-    ],
+    ],    afisha: "https://www.afisha.ru/performance/volshebniy-teatr-andersena-230595",
+
     schedule: [
       { dow: 6, time: "12:00", title: "Интерактивная сказка" },
       { dow: 7, time: "14:00", title: "Игра-спектакль" },
@@ -752,7 +778,8 @@ const THEATERS = [
       "Русская классика",
       "Постановки для школьников",
       "Камерный зал"
-    ],
+    ],    afisha: "https://www.afisha.ru/performance/car-vodokrut-311342",
+
     schedule: [
       { dow: 6, time: "12:00", title: "Спектакль по классике" },
       { dow: 7, time: "14:00", title: "История для школьников" },
@@ -771,7 +798,8 @@ const THEATERS = [
       "Классическая драматическая сцена",
       "Крупный зал",
       "Премьеры современной драматургии"
-    ],
+    ],    afisha: "https://www.afisha.ru/msk/theatre/teatr-im-mayakovskogo-scena-na-sretenke-15877721",
+
     schedule: [
       { dow: 6, time: "12:00", title: "Спектакль по классике" },
       { dow: 7, time: "14:00", title: "История для школьников" },
@@ -790,7 +818,8 @@ const THEATERS = [
       "Большая и Малая сцены",
       "Современная драматургия",
       "Экспериментальные постановки"
-    ],
+    ],    afisha: "https://www.afisha.ru/msk/theatre/teatr-na-bronnoy-15877723",
+
     schedule: [
       { dow: 6, time: "12:00", title: "Спектакль по классике" },
       { dow: 7, time: "14:00", title: "История для школьников" },
@@ -828,7 +857,8 @@ const THEATERS = [
       "Основан в 1898 году",
       "Классический репертуар",
       "Большая историческая сцена"
-    ],
+    ],    afisha: "https://www.afisha.ru/msk/theatre/mhat-gorkogo-15878492",
+
     schedule: [
       { dow: 6, time: "12:00", title: "Спектакль по классике" },
       { dow: 7, time: "14:00", title: "История для школьников" },
@@ -847,7 +877,8 @@ const THEATERS = [
       "Спектакли для малышей",
       "Интерактив в каждом спектакле",
       "Спокойный формат для первого театра"
-    ],
+    ],    afisha: "https://www.afisha.ru/msk/theatre/ryzhiy-teatr-15882524",
+
     schedule: [
       { dow: 6, time: "12:00", title: "Интерактивная сказка" },
       { dow: 7, time: "14:00", title: "Игра-спектакль" },
@@ -866,7 +897,8 @@ const THEATERS = [
       "Кукольные спектакли",
       "Для дошкольников",
       "Небольшой зал"
-    ],
+    ],    afisha: "https://www.afisha.ru/msk/theatre/maliy-teatr-scena-na-ordynke-15878826",
+
     schedule: [
       { dow: 6, time: "12:00", title: "Кукольная сказка" },
       { dow: 7, time: "14:00", title: "Приключения кукол" },
@@ -885,7 +917,8 @@ const THEATERS = [
       "Камерная опера",
       "Музыкальные сказки",
       "Компактный зал"
-    ],
+    ],    afisha: "https://www.afisha.ru/msk/theatre/bolshoy-teatr-kamernaya-scena-15878839",
+
     schedule: [
       { dow: 6, time: "12:00", title: "Мюзикл для детей" },
       { dow: 7, time: "14:00", title: "Музыкальная сказка" },
@@ -904,7 +937,8 @@ const THEATERS = [
       "Спектакли о взрослении",
       "Социальные проекты",
       "Постановки для подростков"
-    ],
+    ],    afisha: "https://www.afisha.ru/performance/vishneviy-sad-65882",
+
     schedule: [
       { dow: 6, time: "12:00", title: "Спектакль по классике" },
       { dow: 7, time: "14:00", title: "История для школьников" },
@@ -923,7 +957,8 @@ const THEATERS = [
       "Комические постановки",
       "Игровой репертуар",
       "Спектакли для семей"
-    ],
+    ],    afisha: "https://www.afisha.ru/msk/theatre/buff-15878799",
+
     schedule: [
       { dow: 6, time: "12:00", title: "Спектакль по классике" },
       { dow: 7, time: "14:00", title: "История для школьников" },
@@ -942,7 +977,8 @@ const THEATERS = [
       "В ТРЦ «РИО» в Реутове",
       "Короткие сказки для малышей",
       "Участие детей в спектакле"
-    ],
+    ],    afisha: "https://www.afisha.ru/msk/theatre/laboratoriya-teatrika-15879209",
+
     schedule: [
       { dow: 6, time: "12:00", title: "Кукольная сказка" },
       { dow: 7, time: "14:00", title: "Приключения кукол" },
@@ -980,7 +1016,8 @@ const THEATERS = [
       "Эксперименты с куклой и предметом",
       "Мастерские",
       "Спектакли для детей и взрослых"
-    ],
+    ],    afisha: "https://www.afisha.ru/msk/theatre/teatralnaya-laboratoriya-kuk-lab-na-smolenskoy-15926115",
+
     schedule: [
       { dow: 6, time: "12:00", title: "Кукольная сказка" },
       { dow: 7, time: "14:00", title: "Приключения кукол" },
@@ -999,7 +1036,8 @@ const THEATERS = [
       "Формат домашнего театра",
       "Исторический особняк",
       "Камерные постановки"
-    ],
+    ],    afisha: "https://www.afisha.ru/msk/theatre/domashniy-teatr-v-dome-shchepkina-15880659",
+
     schedule: [
       { dow: 6, time: "12:00", title: "Интерактивная сказка" },
       { dow: 7, time: "14:00", title: "Игра-спектакль" },

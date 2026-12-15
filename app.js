@@ -201,7 +201,9 @@ function renderAboutTab(t) {
     <div class="tab-pane">
       <p class="meta">📍 ${t.address} • м. ${t.metro}</p>
       <p>${t.description}</p>
-      <p><a href="${t.site}" target="_blank">Официальный сайт театра ↗</a></p>
+      ${t.afisha
+        ? `<p><a href="${t.afisha}" target="_blank" rel="noopener">Афиша и билеты на Яндекс.Афише ↗</a></p>`
+        : `<p class="meta">🎟 Билеты — в кассе театра (адрес указан выше). Расписание лучше уточнять по телефону или на сайте театра.</p>`}
       <h3>Что особенного</h3>
       <ul class="feature-list">
         ${t.features.map(f => `<li>${f}</li>`).join("")}
